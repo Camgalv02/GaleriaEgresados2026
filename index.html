@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <title>Promoción 2026 · Escuela Técnica Dr. Juan R. Vidal</title>
+    <meta name="description" content="Galería de la promoción 2026 de la Escuela Técnica Dr. Juan R. Vidal, Esquina, Corrientes.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Archivo+Narrow:wght@500;700&display=swap">
+    <!-- Se descarga primero para que la pantalla de carga muestre la imagen al instante -->
+    <link rel="preload" as="image" href="img/loader.png">
+   
+</head>
+
+<body>
+    <!-- ===== Pantalla de carga (misma estética que la invitación impresa) ===== -->
+    <div class="pantalla-carga" id="pantalla-carga" role="status" aria-label="Cargando la galería de egresados 2026">
+        <div class="confeti" id="confeti" aria-hidden="true"></div>
+
+        <div class="carga-centro">
+            <img class="carga-imagen" src="img/loader.png" alt="Birretes de graduación · Egresados 2026">
+
+            <div class="carga-puntos" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="carga-pie" aria-hidden="true">
+            <p>BME. MITRE 1652<br>ESQUINA-CORRIENTES</p>
+            <p>Escuela Técnica<br>DR. JUAN RAMÓN VIDAL</p>
+        </div>
+    </div>
+    <script>
+        /* Pantalla de carga: confeti al azar y salida cuando todo (fotos incluidas) terminó de cargar */
+        (function () {
+            var pantalla = document.getElementById("pantalla-carga");
+            var contenedorConfeti = document.getElementById("confeti");
+            var coloresConfeti = ["#a8742c", "#c98f3f", "#d9a864", "#b98a4a", "#e0b878"];
+
+            // Confeti: más abundante arriba, como en la invitación
+            for (var i = 0; i < 48; i++) {
+                var punto = document.createElement("span");
+                var tamano = 6 + Math.random() * 20;
+                punto.style.left = (Math.random() * 100) + "%";
+                punto.style.top = (Math.pow(Math.random(), 1.7) * 78) + "%";
+                punto.style.width = punto.style.height = tamano.toFixed(1) + "px";
+                punto.style.background = coloresConfeti[Math.floor(Math.random() * coloresConfeti.length)];
+                punto.style.setProperty("--op", (0.25 + Math.random() * 0.4).toFixed(2));
+                punto.style.animationDelay = (-Math.random() * 3).toFixed(2) + "s";
+                punto.style.animationDuration = (2.6 + Math.random() * 2).toFixed(2) + "s";
+                contenedorConfeti.appendChild(punto);
+            }
+
+            var reducirMovimiento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+            var tiempoMinimoMs = reducirMovimiento ? 1200 : 2800;   // para que se llegue a ver completa
+            var horaDeInicio = Date.now();
+            var yaSeFue = false;
+
+            function ocultarPantallaDeCarga() {
+                if (yaSeFue) return;
+                yaSeFue = true;
+                pantalla.classList.add("se-va");
+                pantalla.setAttribute("aria-hidden", "true");
+                setTimeout(function () {
+                    if (pantalla.parentNode) pantalla.parentNode.removeChild(pantalla);
+                }, 1000);
+            }
+
+            function alTerminarDeCargar() {
+                var falta = Math.max(0, tiempoMinimoMs - (Date.now() - horaDeInicio));
+                setTimeout(ocultarPantallaDeCarga, falta);
+            }
+
+            if (document.readyState === "complete") {
+                alTerminarDeCargar();
+            } else {
+                window.addEventListener("load", alTerminarDeCargar);
+            }
+            setTimeout(ocultarPantallaDeCarga, 9000);   // por si algo tarda demasiado, nunca queda trabada
+        })();
+    </script>
+
+    <div class="escenario-carrusel" id="escenario-carrusel">
+        <div class="titulo-fantasma" aria-hidden="true">PROMOCIÓN 2026</div>
+        <div class="anillo-carrusel" id="anillo-carrusel"></div>
+        <button class="boton-flecha" id="boton-anterior" aria-label="Carrera anterior">‹</button>
+        <button class="boton-flecha" id="boton-siguiente" aria-label="Carrera siguiente">›</button>
+    </div>
+
+    <div class="info-carrera" aria-live="polite">
+        <h1 id="titulo-carrera"></h1>
+        <p id="contador-carrera"></p>
+    </div>
+
+    <div class="puntos" id="puntos"></div>
+
+    <script>
+        /* ============================================================
+           LISTA DE CARRERAS
+           Cada carrera tiene:
+             nombreCompleto -> se muestra debajo del carrusel
+             nombreCorto    -> se muestra si falta la foto
+             rutaFoto       -> ruta de la foto grupal ("" si todavía no está)
+             ajuste         -> (opcional) "completa" = la foto se ve entera, sin recortar
+             zoom           -> (opcional) zoom de esa foto, ej. 1.3 (si no, se usa zoomGeneral)
+             enfoqueX       -> (opcional) 0 a 100: si el grupo se ve corrido a la derecha, bajá el número
+                               (ej. 35); si se ve corrido a la izquierda, subilo (ej. 65). Por defecto 50
+             enfoqueY       -> (opcional) 0 a 100: 0 = se ve la parte de arriba de la foto (por defecto)
+           El orden de esta lista es el orden en que aparecen en el carrusel.
+           ============================================================ */
+        var carreras = [
+            {
+                nombreCompleto: "Técnicos en Informática Profesional y Personal",
+                nombreCorto: "Informática",
+                rutaFoto: "img/Tecnicatura en Informatica Profesional y Personal.jpeg",
+                ajuste: "completa",  // foto horizontal: se muestra entera, sin recortar los costados
+                zoom: 1.12           // un poquito de zoom (1 = foto entera; más alto = más cerca, recorta los costados)
+            },
+            {
+                nombreCompleto: "Técnicos en Electrónica",
+                nombreCorto: "Electrónica",
+                rutaFoto: "img/Tecnicatura en Electronica.jpeg"
+            },
+            {
+                nombreCompleto: "Técnicos en Equipos e Instalaciones Electromecánicas",
+                nombreCorto: "Electromecánica",
+                rutaFoto: "img/Tecnicatura en Equipos e Instalaciones Electromecanicas.jpeg"
+            },
+            {
+                nombreCompleto: "Maestros Mayores de Obra",
+                nombreCorto: "Maestros de Obra",
+                rutaFoto: "img/Maestro Mayor de Obras.jpeg"
+            },
+            {
+                nombreCompleto: "Técnicos en Mecánica",
+                nombreCorto: "Mecánica",
+                rutaFoto: "img/Tecnicatura en Mecanica.jpeg"
+            },
+            {
+                nombreCompleto: "FP: Confección de Indumentaria",
+                nombreCorto: "Confección",
+                rutaFoto: "img/Formacion Profesional Confeccionista a Medida - Modista.jpeg"
+            },
+            {
+                nombreCompleto: "FP: Electricista Domiciliario",
+                nombreCorto: "Electricidad",
+                rutaFoto: "img/Formacion Profesional Auxiliar en Instalaciones Electricas Domiciliarias.jpeg"
+            },
+            {
+                nombreCompleto: "FP: Soldador Profesional",
+                nombreCorto: "Soldadura",
+                rutaFoto: "img/Formacion Profesional Soldador Basico.jpeg"
+            },
+            {
+                nombreCompleto: "FP: Carpintero de Banco",
+                nombreCorto: "Carpintería",
+                rutaFoto: "img/Formación Profesional Carpintero de Banco.jpeg"
+            }
+        ];
+
+        /* ============================================================
+           VARIABLES DEL CARRUSEL
+           ============================================================ */
+        var totalCarreras = carreras.length;
+        var posicionActual = 0;   // carrera que está al frente, medida en "tarjetas" (puede tener decimales mientras se arrastra)
+
+        var escenario = document.getElementById("escenario-carrusel");
+        var anillo = document.getElementById("anillo-carrusel");
+        var contenedorPuntos = document.getElementById("puntos");
+        var tituloCarrera = document.getElementById("titulo-carrera");
+        var contadorCarrera = document.getElementById("contador-carrera");
+
+        var elementosTarjeta = [];
+        var elementosPunto = [];
+
+        /* ============================================================
+           FOTOS Y PANELES DE COLOR
+           ============================================================ */
+
+        // Cada carrera tiene un color de ejemplo distinto
+        function obtenerTonoDeCarrera(indiceCarrera) {
+            return 28 + indiceCarrera * 3;
+        }
+
+        // Panel de color que se muestra cuando no hay foto (o no se pudo cargar)
+        function crearHtmlPanelColor(indiceCarrera) {
+            return '<div class="panel-color" style="--tono-tarjeta:' + obtenerTonoDeCarrera(indiceCarrera) + '">' +
+                '<div><span>' + carreras[indiceCarrera].nombreCorto + '</span><i>Foto próximamente</i></div></div>';
+        }
+
+        // Zoom que se aplica a las fotos de las tarjetas (1 = sin zoom, 1.3 = bastante).
+        // Una carrera puede tener su propio valor agregando  zoom: 1.25  en la lista de arriba.
+        var zoomGeneral = 1.15;
+
+        // Foto para las tarjetas del carrusel
+        function crearHtmlFotoTarjeta(indiceCarrera) {
+            var carrera = carreras[indiceCarrera];
+            if (!carrera.rutaFoto) {
+                return crearHtmlPanelColor(indiceCarrera);
+            }
+            var ruta = encodeURI(carrera.rutaFoto);
+            var textoAlternativo = 'Promoción 2026: ' + carrera.nombreCompleto;
+
+            // ajuste: "completa" -> la foto se ve entera, con fondo desenfocado arriba y abajo
+            if (carrera.ajuste === "completa") {
+                var estiloZoom = carrera.zoom ? ' style="transform:scale(' + carrera.zoom + ')"' : '';
+                return '<div class="foto-completa" style="--foto:url(\'' + ruta + '\')">' +
+                    '<img src="' + ruta + '" alt="' + textoAlternativo + '"' + estiloZoom + ' ' +
+                    'onerror="this.parentNode.outerHTML = crearHtmlPanelColor(' + indiceCarrera + ')"></div>';
+            }
+
+            // Punto de la foto que se mantiene centrado en la tarjeta (en %). 50 = centro.
+            // enfoqueX: 0 = borde izquierdo, 100 = borde derecho. enfoqueY: 0 = arriba, 100 = abajo.
+            var zoom = carrera.zoom || zoomGeneral;
+            var enfoqueX = (carrera.enfoqueX !== undefined) ? carrera.enfoqueX : 50;
+            var enfoqueY = (carrera.enfoqueY !== undefined) ? carrera.enfoqueY : 0;
+            var posicion = enfoqueX + '% ' + enfoqueY + '%';
+            return '<img src="' + ruta + '" alt="' + textoAlternativo + '" ' +
+                'style="object-position:' + posicion + ';transform-origin:' + posicion + ';transform:scale(' + zoom + ')" ' +
+                'onerror="this.outerHTML = crearHtmlPanelColor(' + indiceCarrera + ')">';
+        }
+
+        /* ============================================================
+           CONSTRUCCIÓN: una tarjeta y un punto por cada carrera
+           ============================================================ */
+        carreras.forEach(function (carrera, indiceCarrera) {
+            var tarjeta = document.createElement("button");
+            tarjeta.className = "tarjeta";
+            tarjeta.setAttribute("aria-label", carrera.nombreCompleto);
+            tarjeta.innerHTML = crearHtmlFotoTarjeta(indiceCarrera);
+            // Con teclado (Enter) no hay arrastre: se resuelve acá
+            tarjeta.addEventListener("click", function (evento) {
+                if (evento.detail === 0) alTocarTarjeta(indiceCarrera);
+            });
+            anillo.appendChild(tarjeta);
+            elementosTarjeta.push(tarjeta);
+
+            var punto = document.createElement("button");
+            punto.setAttribute("aria-label", "Ir a " + carrera.nombreCompleto);
+            punto.onclick = function () { girarHastaCarrera(indiceCarrera); };
+            contenedorPuntos.appendChild(punto);
+            elementosPunto.push(punto);
+        });
+
+        /* ============================================================
+           POSICIÓN Y DIBUJO DEL CARRUSEL
+           ============================================================ */
+
+        // Índice de la carrera que está al frente
+        function obtenerIndiceCarreraFrontal() {
+            return ((Math.round(posicionActual) % totalCarreras) + totalCarreras) % totalCarreras;
+        }
+
+        // Cuántos lugares está una tarjeta del frente (negativo = a la izquierda, positivo = a la derecha)
+        function distanciaDesdeElFrente(indiceCarrera) {
+            var distancia = (((indiceCarrera - posicionActual) % totalCarreras) + totalCarreras) % totalCarreras;
+            if (distancia > totalCarreras / 2) distancia -= totalCarreras;
+            return distancia;
+        }
+
+        // Cuánto se separa del centro una tarjeta según su distancia (en anchos de tarjeta).
+        // La primera vecina asoma bastante; las siguientes se van apilando más juntas.
+        function separacionLateral(distanciaAbsoluta) {
+            if (distanciaAbsoluta <= 1) return distanciaAbsoluta * .62;
+            return .62 + (distanciaAbsoluta - 1) * .36;
+        }
+
+        // Dibuja el carrusel según la posición actual
+        function dibujarCarrusel() {
+            var anchoTarjeta = anillo.offsetWidth;
+
+            elementosTarjeta.forEach(function (tarjeta, indiceCarrera) {
+                var distancia = distanciaDesdeElFrente(indiceCarrera);
+                var distanciaAbsoluta = Math.abs(distancia);
+                var lado = distancia < 0 ? -1 : 1;
+                var distanciaLimitada = Math.min(distanciaAbsoluta, 3.2);
+
+                var desplazamientoX = lado * separacionLateral(distanciaLimitada) * anchoTarjeta;
+                var escala = 1 - .16 * Math.min(distanciaLimitada, 3);
+
+                tarjeta.style.transform = "translateX(" + desplazamientoX.toFixed(1) + "px) scale(" + escala.toFixed(3) + ")";
+                tarjeta.style.zIndex = 100 - Math.round(distanciaAbsoluta * 10);
+
+                // La central se ve a color; las vecinas, en gris y más oscuras
+                var grado = Math.min(distanciaAbsoluta, 1);
+                tarjeta.style.filter = "grayscale(" + grado.toFixed(2) + ") brightness(" + (1 - .45 * grado).toFixed(2) + ")";
+
+                tarjeta.classList.toggle("oculta", distanciaAbsoluta > 2.6);
+            });
+
+            var indiceFrontal = obtenerIndiceCarreraFrontal();
+            tituloCarrera.textContent = carreras[indiceFrontal].nombreCompleto;
+            contadorCarrera.textContent = (indiceFrontal + 1) + " de " + totalCarreras + " · deslizá para ver más";
+            elementosPunto.forEach(function (punto, indiceCarrera) {
+                punto.setAttribute("aria-current", indiceCarrera === indiceFrontal);
+            });
+        }
+
+        /* ============================================================
+           MOVIMIENTOS DEL CARRUSEL
+           ============================================================ */
+
+        // Acomoda el carrusel en la tarjeta más cercana
+        function ajustarATarjetaMasCercana() {
+            posicionActual = Math.round(posicionActual);
+            dibujarCarrusel();
+        }
+
+        // Gira por el camino más corto hasta la carrera indicada
+        function girarHastaCarrera(indiceDestino) {
+            var pasosHastaDestino = indiceDestino - obtenerIndiceCarreraFrontal();
+            if (pasosHastaDestino > totalCarreras / 2) pasosHastaDestino -= totalCarreras;
+            if (pasosHastaDestino < -totalCarreras / 2) pasosHastaDestino += totalCarreras;
+            posicionActual = Math.round(posicionActual) + pasosHastaDestino;
+            dibujarCarrusel();
+        }
+
+        // Gira una cantidad de tarjetas (+1 siguiente, -1 anterior)
+        function girarPasos(pasos) {
+            posicionActual = Math.round(posicionActual) + pasos;
+            dibujarCarrusel();
+        }
+
+        // Toque sobre una tarjeta: si es lateral, se trae al frente (la del frente no hace nada)
+        function alTocarTarjeta(indiceTocado) {
+            if (indiceTocado !== obtenerIndiceCarreraFrontal()) {
+                girarHastaCarrera(indiceTocado);
+            }
+        }
+
+        document.getElementById("boton-anterior").onclick = function (evento) {
+            evento.stopPropagation();
+            girarPasos(-1);
+        };
+        document.getElementById("boton-siguiente").onclick = function (evento) {
+            evento.stopPropagation();
+            girarPasos(1);
+        };
+
+        /* ============================================================
+           ARRASTRE CON DEDO O MOUSE
+           ============================================================ */
+        var inicioArrastreX = null;           // null = no se está arrastrando
+        var posicionAlIniciarArrastre = 0;
+        var maxDistanciaArrastrada = 0;       // sirve para distinguir un toque de un arrastre
+        var tarjetaPresionada = null;
+
+        escenario.addEventListener("pointerdown", function (evento) {
+            if (evento.target.closest(".boton-flecha")) return;
+            inicioArrastreX = evento.clientX;
+            posicionAlIniciarArrastre = posicionActual;
+            maxDistanciaArrastrada = 0;
+            tarjetaPresionada = evento.target.closest(".tarjeta");
+            anillo.classList.add("esta-arrastrando");
+            escenario.setPointerCapture(evento.pointerId);
+        });
+
+        escenario.addEventListener("pointermove", function (evento) {
+            if (inicioArrastreX === null) return;
+            var distanciaArrastrada = evento.clientX - inicioArrastreX;
+            maxDistanciaArrastrada = Math.max(maxDistanciaArrastrada, Math.abs(distanciaArrastrada));
+            // Arrastrar una distancia de ~60% del ancho de la tarjeta = pasar una tarjeta
+            var pixelesPorTarjeta = anillo.offsetWidth * .62;
+            posicionActual = posicionAlIniciarArrastre - distanciaArrastrada / pixelesPorTarjeta;
+            dibujarCarrusel();
+        });
+
+        escenario.addEventListener("pointerup", function () {
+            if (inicioArrastreX === null) return;
+            inicioArrastreX = null;
+            anillo.classList.remove("esta-arrastrando");
+
+            var fueSoloUnToque = maxDistanciaArrastrada < 6 && tarjetaPresionada;
+            if (fueSoloUnToque) {
+                alTocarTarjeta(elementosTarjeta.indexOf(tarjetaPresionada));
+            } else {
+                ajustarATarjetaMasCercana();
+            }
+        });
+
+        escenario.addEventListener("pointercancel", function () {
+            inicioArrastreX = null;
+            anillo.classList.remove("esta-arrastrando");
+            ajustarATarjetaMasCercana();
+        });
+
+        // Rueda del mouse o touchpad
+        escenario.addEventListener("wheel", function (evento) {
+            var cantidadDesplazada = Math.abs(evento.deltaX) > Math.abs(evento.deltaY) ? evento.deltaX : evento.deltaY;
+            if (Math.abs(cantidadDesplazada) > 30) {
+                girarPasos(cantidadDesplazada > 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        /* ============================================================
+           TECLADO: flechas para girar
+           ============================================================ */
+        document.addEventListener("keydown", function (evento) {
+            if (evento.key === "ArrowLeft") {
+                girarPasos(-1);
+            } else if (evento.key === "ArrowRight") {
+                girarPasos(1);
+            }
+        });
+
+        // Si cambia el tamaño de la ventana, se vuelve a dibujar
+        addEventListener("resize", dibujarCarrusel);
+
+        // Primer dibujo al cargar la página
+        dibujarCarrusel();
+    </script>
+</body>
+
+</html>
