@@ -1,19 +1,869 @@
 <!DOCTYPE html>
+<!--
+    ============================================================
+     Galería Promoción 2026
+     Escuela Técnica Dr. Juan R. Vidal · Esquina, Corrientes
+
+     Desarrollado por: Lic. Galvez Camila
+     Departamento de Informática
+    ============================================================
+-->
 <html lang="es">
 
 <head>
     <meta charset="utf-8">
+    <meta name="author" content="Lic. Galvez Camila · Departamento de Informática · Escuela Técnica Dr. Juan R. Vidal">
     <title>Promoción 2026 · Escuela Técnica Dr. Juan R. Vidal</title>
     <meta name="description" content="Galería de la promoción 2026 de la Escuela Técnica Dr. Juan R. Vidal, Esquina, Corrientes.">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <!-- Color de la barra del celular: amarillo mientras está la pantalla de carga y oscuro después (lo cambia el script) -->
+    <meta name="theme-color" content="#ffd24d">
+
+    <!-- Al compartir el link (WhatsApp, Facebook) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:title" content="Promoción 2026 · Escuela Técnica Dr. Juan R. Vidal">
+    <meta property="og:description" content="Galería de la promoción 2026 de la Escuela Técnica Dr. Juan R. Vidal, Esquina, Corrientes.">
+    <!-- Para que aparezca una imagen al compartir el link, sacá los comentarios de la línea de abajo
+         y poné la dirección COMPLETA de la imagen (con https://, no alcanza con "img/loader.png"):
+    <meta property="og:image" content="https://TU-SITIO.com/img/loader.png">
+    -->
+
+    <link rel="icon" type="image/png" href="img/loader.png">
+    <link rel="apple-touch-icon" href="img/loader.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=Archivo+Narrow:wght@500;700&display=swap">
-    <!-- Se descarga primero para que la pantalla de carga muestre la imagen al instante -->
+        href="https://fonts.googleapis.com/css2?family=Archivo:wght@400&family=Archivo+Narrow:wght@700&family=Montserrat:wght@500;600&display=swap">
+    <!-- Se descargan primero para que la pantalla de carga muestre las imágenes al instante -->
     <link rel="preload" as="image" href="img/loader.png">
-   
+    <link rel="preload" as="image" href="img/floritura.png">
+
+    <style>
+        /* ============================================================
+           1. COLORES Y MEDIDAS GENERALES
+           ============================================================ */
+        :root {
+            /* Fondo negro cálido, con hilos de luz y destellos dorados (ver "Ambiente") */
+            --fondo-arriba: #100b06;
+            --fondo-medio: #080604;
+            --fondo-abajo: #030201;
+            --color-texto: #f1e6cf;
+            --color-texto-suave: #b3a07c;
+            --color-acento: #d4af37;
+            --oro-texto: linear-gradient(180deg, #fbeab0 0%, #e2bb55 50%, #a87a1c 100%);   /* degradé de las letras doradas */
+            --filtro-floritura: brightness(1.4) saturate(1.1);   /* aclara el ornamento sobre fondo oscuro; poné none para dejarlo con sus colores */
+
+            /* Proporción de las tarjetas, igual en todas las pantallas: alto = ancho × este número (más grande = más alta) */
+            --proporcion-alto: 1.2;
+            /* Tamaño general de las tarjetas: 1 = tamaño completo, .9 = 10% más chicas, .8 = 20% más chicas */
+            --escala-tarjeta: .9;
+            /* Alto de la pantalla. En los celulares "100vh" incluye la barra del navegador y tapa lo de abajo;
+               "100dvh" es el alto realmente visible (si el navegador no lo conoce, se usa 100vh) */
+            --alto-vista: 100vh;
+            /* Alto que se reserva debajo de la foto para: aire, floritura, nombre, promo y puntos.
+               Si agrandás esos espacios, subí este número (y al revés). */
+            --reserva-inferior: 250px;
+            /* Aire arriba y abajo de la foto dentro del escenario (deja lugar a la sombra y al brillo) */
+            --aire-escenario: 24px;
+            /* Ancho de la tarjeta central: se adapta a la pantalla y nunca es más alta que lo que entra */
+            --ancho-tarjeta: max(140px, calc(min(98vw, 860px, calc((var(--alto-vista) - var(--reserva-inferior)) / var(--proporcion-alto))) * var(--escala-tarjeta)));
+            --alto-tarjeta: calc(var(--ancho-tarjeta) * var(--proporcion-alto));
+            /* Cuánto se bajan las tarjetas (0 = centradas en el escenario) */
+            --bajada-tarjetas: 0px;
+
+            box-sizing: border-box;
+            /* respeta las zonas del celular que tapan la pantalla (notch, barras) */
+            padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+        }
+
+        @supports (height: 100dvh) {
+            :root {
+                --alto-vista: 100dvh;
+            }
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--fondo-arriba), var(--fondo-medio) 50%, var(--fondo-abajo));
+            color: var(--color-texto);
+            font: 400 16px/1.4 Archivo, system-ui, sans-serif;
+            /* foto, floritura, carrera y promo van juntas, centradas en la pantalla */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+            touch-action: pan-y pinch-zoom;   /* deja deslizar hacia arriba/abajo y hacer zoom con los dedos */
+        }
+
+        button:focus-visible {
+            outline: 3px solid var(--color-acento);
+            outline-offset: 2px;
+        }
+
+        /* ============================================================
+           2. ESCENARIO Y TARJETAS
+           ============================================================ */
+
+        /* El escenario mide lo que mide la tarjeta (más el aire), así no queda un hueco debajo de la foto */
+        .escenario-carrusel {
+            position: relative;
+            flex: 0 0 auto;
+            height: calc(var(--alto-tarjeta) + var(--aire-escenario));
+            overflow: hidden;
+            overflow-x: clip;
+            overflow-y: visible;   /* así la sombra de las tarjetas no se corta abajo */
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .escenario-carrusel:active {
+            cursor: grabbing;
+        }
+
+        /* Caja del tamaño de la tarjeta central, en el medio del escenario */
+        .anillo-carrusel {
+            position: absolute;
+            z-index: 1;
+            left: 50%;
+            top: 50%;
+            width: var(--ancho-tarjeta);
+            height: var(--alto-tarjeta);
+            margin: calc(var(--alto-tarjeta) * -.5 + var(--bajada-tarjetas)) 0 0 calc(var(--ancho-tarjeta) * -.5);
+        }
+
+        /* Cada tarjeta (una por carrera) */
+        .tarjeta {
+            position: absolute;
+            inset: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1b1712;
+            box-shadow: 0 16px 36px rgba(0, 0, 0, .5);
+            cursor: inherit;
+            transition: transform .6s cubic-bezier(.2, .8, .2, 1), filter .6s, opacity .4s, box-shadow .6s;
+        }
+
+        /* Mientras se arrastra, las tarjetas siguen al dedo sin animación */
+        .anillo-carrusel.esta-arrastrando .tarjeta {
+            transition: none;
+        }
+
+        /* La tarjeta del frente tiene un borde dorado y un resplandor cálido */
+        .tarjeta.es-frontal {
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, .7), 0 18px 44px rgba(0, 0, 0, .55), 0 0 70px rgba(212, 175, 55, .28);
+        }
+
+        /* Las tarjetas lejanas se esconden */
+        .tarjeta.oculta {
+            opacity: 0;
+            pointer-events: none;
+            transition: none;
+        }
+
+        .tarjeta img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;   /* la foto se ancla arriba: si hay que recortar, se recorta abajo */
+            display: block;
+            pointer-events: none;
+            transform-origin: center top;  /* el zoom crece desde arriba, así los rostros no se pierden */
+        }
+
+        /* Foto que se muestra entera (sin recortar): se centra y el resto de la tarjeta
+           se rellena con la misma foto, desenfocada y más oscura */
+        .foto-completa {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+        }
+
+        .foto-completa::before {
+            content: "";
+            position: absolute;
+            inset: -24px;
+            background: var(--foto) center / cover;
+            filter: blur(18px) brightness(.65);
+        }
+
+        .tarjeta .foto-completa img {
+            position: relative;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* Panel de color que se muestra cuando falta la foto */
+        .panel-color {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 10px;
+            color: #fff;
+            background: linear-gradient(135deg, hsl(var(--tono-tarjeta) 45% 40%), hsl(calc(var(--tono-tarjeta) + 10) 40% 17%));
+        }
+
+        .panel-color span {
+            font: 700 clamp(14px, 2.8vw, 26px)/1.1 "Archivo Narrow", sans-serif;
+        }
+
+        .panel-color i {
+            display: block;
+            font: 400 11px Archivo, sans-serif;
+            opacity: .85;
+            margin-top: 5px;
+            font-style: normal;
+        }
+
+        /* ============================================================
+           3. TEXTO DE ABAJO: floritura con flechas, carrera, promo y puntos
+           ============================================================ */
+        .info-carrera {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px 14px;
+            text-align: center;
+        }
+
+        /* En el código "PROMOCIÓN 2026" va primero (es el título de la página), pero se muestra al final */
+        .info-carrera .titulo-promocion { order: 3; }
+        .info-carrera .fila-floritura { order: 1; }
+        .info-carrera .nombre-carrera { order: 2; }
+
+        /* Flechas a los costados de la floritura, en la misma línea */
+        .fila-floritura {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            /* ESPACIO ARRIBA Y ABAJO DE LA FLORITURA (más número = más aire). Se achica solo en pantallas bajas.
+               Si lo cambiás mucho, ajustá también --reserva-inferior (arriba de todo). */
+            margin: clamp(8px, 3vh, 26px) 0;
+        }
+
+        .boton-flecha {
+            flex: none;
+            width: 44px;   /* 44px = tamaño cómodo para tocar con el dedo */
+            height: 44px;
+            padding: 0;
+            line-height: 1;
+            border-radius: 8px;
+            border: 0;
+            background: none;
+            color: #e2bb55;
+            font-size: 34px;
+            font-weight: 700;
+            cursor: pointer;
+            text-shadow: 0 0 10px rgba(212, 175, 55, .45);
+            transition: transform .2s, color .2s, text-shadow .2s;
+        }
+
+        .boton-flecha:hover {
+            color: #fbeab0;
+            text-shadow: 0 0 14px rgba(226, 187, 85, .8);
+        }
+
+        .boton-flecha:active {
+            transform: scale(.93);
+        }
+
+        /* Ornamento (img/floritura.png) entre las flechas */
+        .floritura-info {
+            display: block;
+            width: min(46vw, 220px);
+            max-height: 36px;
+            height: auto;
+            object-fit: contain;
+            filter: var(--filtro-floritura, none);
+        }
+
+        /* Nombre de la carrera: reserva lugar para 2 líneas (así la foto no salta entre carreras) */
+        .nombre-carrera {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.3em;
+            margin: 0;
+            font: 700 clamp(20px, 4.4vw, 32px)/1.15 "Archivo Narrow", sans-serif;
+            /* mismo dorado que "PROMOCIÓN 2026" */
+            background: var(--oro-texto);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, .25));
+        }
+
+        /* "PROMOCIÓN 2026" */
+        .titulo-promocion {
+            margin: 6px 0 0;
+            text-align: center;
+            font: 700 clamp(14px, 3.2vw, 22px)/1.05 "Archivo Narrow", sans-serif;
+            letter-spacing: .12em;
+            white-space: nowrap;
+            /* letras de oro: degradé de claro a oscuro, con un brillo suave alrededor */
+            background: var(--oro-texto);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 14px rgba(212, 175, 55, .35));
+            pointer-events: none;
+        }
+
+        /* Puntos de navegación (van entre la foto y la floritura) */
+        .puntos {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 0 0;
+        }
+
+        .puntos button {
+            position: relative;
+            width: 9px;
+            height: 9px;
+            padding: 0;
+            border-radius: 50%;
+            border: 0;
+            background: var(--color-texto-suave);
+            opacity: .45;
+            cursor: pointer;
+            transition: all .3s;
+        }
+
+        /* zona de toque más grande que el punto (que se ve chiquito) */
+        .puntos button::after {
+            content: "";
+            position: absolute;
+            inset: -14px -3px;
+        }
+
+        .puntos button[aria-current="true"] {
+            background: var(--color-acento);
+            opacity: 1;
+            width: 22px;
+            border-radius: 6px;
+        }
+
+        /* ============================================================
+           4. AMBIENTE: hilos de luz dorada que cuelgan con destellos, y bokeh dorado arriba
+           ============================================================ */
+        .ambiente {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background: radial-gradient(ellipse 70% 55% at 50% 52%, rgba(212, 175, 55, .13), transparent 72%);
+        }
+
+        .colgante {
+            position: absolute;
+            top: 0;
+            width: 0;
+        }
+
+        /* el hilo: casi invisible arriba y cada vez más brillante hacia el destello */
+        .hilo {
+            position: absolute;
+            left: -.75px;
+            top: 0;
+            bottom: 0;
+            width: 1.5px;
+            background: linear-gradient(to bottom, rgba(255, 190, 80, 0), rgba(255, 196, 90, .85) 70%, rgba(255, 228, 150, 1));
+            box-shadow: 0 0 6px rgba(255, 180, 60, .5);
+        }
+
+        /* el destello: centro blanco-dorado, resplandor y una cruz de rayos finos (más una cruz en diagonal) */
+        .estrella {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            width: var(--t, 50px);
+            height: var(--t, 50px);
+            transform: translate(-50%, -50%);
+            background:
+                radial-gradient(circle, #fff 0 5%, rgba(255, 220, 130, .95) 13%, rgba(255, 170, 40, .45) 30%, transparent 62%),
+                linear-gradient(90deg, transparent, rgba(255, 205, 100, .95) 50%, transparent) center / 100% 2px no-repeat,
+                linear-gradient(0deg, transparent, rgba(255, 205, 100, .95) 50%, transparent) center / 2px 100% no-repeat;
+            animation: brilla 3.6s ease-in-out infinite alternate;
+        }
+
+        .estrella::before {
+            content: "";
+            position: absolute;
+            inset: 14%;
+            transform: rotate(45deg);
+            background:
+                linear-gradient(90deg, transparent, rgba(255, 205, 100, .5) 50%, transparent) center / 100% 1.5px no-repeat,
+                linear-gradient(0deg, transparent, rgba(255, 205, 100, .5) 50%, transparent) center / 1.5px 100% no-repeat;
+        }
+
+        /* bokeh: puntos de luz quietos, juntos en las esquinas de arriba */
+        .bokeh {
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        /* ============================================================
+           5. ENTRADA: cuando se va la pantalla de carga, las tarjetas se abren en abanico
+           ============================================================ */
+        .anillo-carrusel.plegado .tarjeta {
+            transform: translateX(0) scale(.55) !important;
+            opacity: 0 !important;
+        }
+
+        .anillo-carrusel.abriendo .tarjeta {
+            transition: transform 1.3s cubic-bezier(.2, .8, .2, 1), filter 1.3s, opacity .9s, box-shadow .6s;
+        }
+
+        .titulo-promocion {
+            transition: opacity 1.4s .3s ease, letter-spacing 1.8s .2s cubic-bezier(.2, .8, .2, 1);
+        }
+
+        .info-carrera,
+        .puntos {
+            transition: opacity .9s .7s ease, transform .9s .7s ease;
+        }
+
+        body:not(.listo) .titulo-promocion {
+            opacity: 0;
+            letter-spacing: .3em;
+        }
+
+        body:not(.listo) .info-carrera,
+        body:not(.listo) .puntos {
+            opacity: 0;
+            transform: translateY(14px);
+        }
+
+        /* ============================================================
+           6. PANEL PARA AJUSTAR LAS FOTOS (solo aparece con index.html?ajustar)
+           ============================================================ */
+        .panel-ajuste {
+            position: fixed;
+            left: 12px;
+            bottom: 12px;
+            z-index: 60;
+            width: min(310px, calc(100vw - 24px));
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(10, 8, 5, .93);
+            border: 1px solid rgba(212, 175, 55, .5);
+            color: #f1e6cf;
+            font: 400 13px/1.4 Archivo, system-ui, sans-serif;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
+        }
+
+        .panel-ajuste h2 {
+            margin: 0 0 8px;
+            font: 700 16px/1.2 "Archivo Narrow", sans-serif;
+            color: #e2bb55;
+        }
+
+        .panel-ajuste label {
+            display: grid;
+            grid-template-columns: 84px 1fr 38px;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
+
+        .panel-ajuste input[type="range"] {
+            width: 100%;
+            accent-color: #d4af37;
+        }
+
+        .panel-ajuste output {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .panel-ajuste .botones {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0 6px;
+        }
+
+        .panel-ajuste button {
+            flex: 1;
+            padding: 7px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, .6);
+            background: rgba(212, 175, 55, .12);
+            color: #f1e6cf;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .panel-ajuste textarea {
+            width: 100%;
+            height: 96px;
+            margin-top: 4px;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, .3);
+            background: rgba(0, 0, 0, .45);
+            color: #f1e6cf;
+            font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+            resize: vertical;
+        }
+
+        .panel-ajuste p {
+            margin: 6px 0 0;
+            color: #b3a07c;
+            font-size: 12px;
+        }
+
+        /* ============================================================
+           7. PANTALLA DE CARGA
+           ============================================================ */
+        .pantalla-carga {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: calc(20px + env(safe-area-inset-top, 0px)) 20px calc(24px + env(safe-area-inset-bottom, 0px));
+            background: linear-gradient(180deg, #ffd24d 0%, #ffe085 32%, #ffeeb6 62%, #fff6dd 100%);
+            color: #17110a;
+            overflow: hidden;
+            transition: opacity .8s ease, transform .8s ease, visibility 0s .8s;
+        }
+
+        .pantalla-carga.se-va {
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(1.04);
+        }
+
+        .confeti {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .confeti span {
+            position: absolute;
+            border-radius: 50%;
+            opacity: var(--op, .4);
+            animation: titila 3.2s ease-in-out infinite;
+        }
+
+        /* Todo el contenido va en una sola columna, centrado: imagen, floritura, texto y puntitos */
+        .carga-centro {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Imagen de los birretes con las letras (img/loader.png):
+           primero cae suavemente y después flota despacito */
+        .carga-imagen {
+            display: block;
+            width: min(96vw, 760px);
+            max-height: calc(var(--alto-vista) * .52);
+            height: auto;
+            object-fit: contain;
+            animation: cae 1.1s cubic-bezier(.2, .8, .2, 1) both,
+                flota 4.2s 1.1s ease-in-out infinite;
+            /* Si tu PNG tiene fondo BLANCO en vez de transparente, descomentá la línea de abajo
+               para que se funda con el amarillo de la pantalla: */
+            /* mix-blend-mode: multiply; */
+        }
+
+        /* Ornamento (img/floritura.png) debajo de la imagen: se abre desde el centro hacia los costados.
+           Para hacerlo más grande o más chico, cambiá el 300px */
+        .carga-floritura {
+            display: block;
+            width: min(60vw, 300px);
+            max-height: calc(var(--alto-vista) * .09);
+            height: auto;
+            object-fit: contain;
+            margin: clamp(4px, 1.2vh, 12px) 0 clamp(20px, 4vh, 36px);
+            animation: abre 1.3s 1.1s ease-out both;
+        }
+
+        /* Texto de la escuela: centrado, una línea debajo de la otra */
+        .carga-texto {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(8px, 1.6vh, 14px);
+            font-family: Montserrat, Archivo, system-ui, sans-serif;
+            color: #17110a;
+            /* un halo clarito para que se lea bien aunque pase confeti por detrás */
+            text-shadow: 0 0 10px rgba(255, 238, 180, .95), 0 0 3px rgba(255, 238, 180, .9);
+            animation: aparece 1s 1.6s ease both;
+        }
+
+        .carga-texto p {
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        .carga-escuela {
+            font-size: clamp(13px, min(3.8vw, 2.6vh), 22px);
+            font-weight: 500;
+            letter-spacing: .05em;
+        }
+
+        .carga-escuela b {
+            display: block;
+            font-weight: 600;
+            letter-spacing: .1em;
+        }
+
+        .carga-direccion {
+            font-size: clamp(11px, min(3.1vw, 2.1vh), 17px);
+            font-weight: 500;
+            letter-spacing: .14em;
+        }
+
+        .carga-puntos {
+            display: flex;
+            gap: 8px;
+            margin-top: clamp(12px, 2.4vh, 22px);
+            animation: aparece .8s 2.2s ease both;
+        }
+
+        .carga-puntos span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #b98a1f;
+            animation: pulsa 1.2s ease-in-out infinite;
+        }
+
+        .carga-puntos span:nth-child(2) {
+            animation-delay: .2s;
+        }
+
+        .carga-puntos span:nth-child(3) {
+            animation-delay: .4s;
+        }
+
+        /* ============================================================
+           8. ANIMACIONES
+           ============================================================ */
+        @keyframes cae {
+            from {
+                opacity: 0;
+                transform: translateY(-36px) scale(.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes aparece {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes abre {
+            from {
+                opacity: 0;
+                clip-path: inset(0 50% 0 50%);
+            }
+
+            to {
+                opacity: 1;
+                clip-path: inset(0 0 0 0);
+            }
+        }
+
+        @keyframes flota {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(-1.5deg);
+            }
+        }
+
+        @keyframes titila {
+
+            0%,
+            100% {
+                opacity: var(--op, .4);
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: calc(var(--op, .4) * .4);
+                transform: scale(.8);
+            }
+        }
+
+        @keyframes pulsa {
+
+            0%,
+            100% {
+                opacity: .25;
+                transform: scale(.8);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        @keyframes brilla {
+            from {
+                opacity: .6;
+                transform: translate(-50%, -50%) scale(.88);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.08);
+            }
+        }
+
+        /* ============================================================
+           9. AJUSTES SEGÚN LA PANTALLA
+           ============================================================ */
+
+        /* Pantallas anchas (compu, tablet horizontal): el nombre de la carrera siempre entra en una línea */
+        @media (min-width: 820px) {
+            .nombre-carrera {
+                min-height: 1.15em;
+            }
+        }
+
+        /* Pantallas bajas (celular acostado): se achica todo lo de abajo para que entre la foto */
+        @media (max-height: 560px) {
+            :root {
+                --reserva-inferior: 140px;
+                --aire-escenario: 12px;
+            }
+
+            .boton-flecha {
+                width: 38px;
+                height: 38px;
+                font-size: 28px;
+            }
+
+            .floritura-info {
+                max-height: 24px;
+            }
+
+            .nombre-carrera {
+                min-height: 1.15em;
+                font-size: clamp(16px, 3.4vw, 22px);
+            }
+
+            .titulo-promocion {
+                margin-top: 2px;
+                font-size: 13px;
+            }
+
+            .puntos {
+                padding: 4px 0 0;
+            }
+
+            .info-carrera {
+                padding-bottom: 6px;
+            }
+
+            /* pantalla de carga */
+            .carga-imagen {
+                max-height: calc(var(--alto-vista) * .38);
+            }
+
+            .carga-floritura {
+                max-height: calc(var(--alto-vista) * .07);
+                margin: 2px 0 8px;
+            }
+
+            .carga-texto {
+                gap: 4px;
+            }
+
+            .carga-puntos {
+                margin-top: 8px;
+            }
+        }
+
+        /* Respeta a quienes tienen desactivadas las animaciones */
+        @media (prefers-reduced-motion: reduce) {
+            .pantalla-carga * {
+                animation: none !important;
+            }
+
+            .pantalla-carga {
+                transition: opacity .3s;
+            }
+
+            .estrella {
+                animation: none;
+            }
+
+            .tarjeta,
+            .anillo-carrusel.abriendo .tarjeta,
+            .titulo-promocion,
+            .info-carrera,
+            .puntos {
+                transition: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
+    <!-- Si el navegador tiene JavaScript desactivado, la galería no puede armarse: se avisa y no queda la pantalla de carga trabada -->
+    <noscript>
+        <style>
+            .pantalla-carga {
+                display: none;
+            }
+        </style>
+        <p style="padding:24px;text-align:center;color:#f1e6cf;font-family:sans-serif">
+            Para ver la galería de la Promoción 2026 necesitás activar JavaScript en tu navegador.
+        </p>
+    </noscript>
+
     <!-- ===== Pantalla de carga (misma estética que la invitación impresa) ===== -->
     <div class="pantalla-carga" id="pantalla-carga" role="status" aria-label="Cargando la galería de egresados 2026">
         <div class="confeti" id="confeti" aria-hidden="true"></div>
@@ -21,15 +871,22 @@
         <div class="carga-centro">
             <img class="carga-imagen" src="img/loader.png" alt="Birretes de graduación · Egresados 2026">
 
-            <div class="carga-puntos" aria-hidden="true"><span></span><span></span><span></span></div>
-        </div>
+            <img class="carga-floritura" src="img/floritura.png" alt="" aria-hidden="true"
+                onerror="this.style.display='none'">
 
-        <div class="carga-pie" aria-hidden="true">
-            <p>BME. MITRE 1652<br>ESQUINA-CORRIENTES</p>
-            <p>Escuela Técnica<br>DR. JUAN RAMÓN VIDAL</p>
+            <div class="carga-texto" aria-hidden="true">
+                <p class="carga-escuela">Escuela Técnica<b>DR. JUAN RAMÓN VIDAL</b></p>
+                <p class="carga-direccion">Bartolomé Mitre 1652<br>ESQUINA, CORRIENTES</p>
+            </div>
+
+            <div class="carga-puntos" aria-hidden="true"><span></span><span></span><span></span></div>
         </div>
     </div>
     <script>
+        /* Datos que usan los dos scripts de la página */
+        var modoAjuste = /ajustar/.test(location.search + location.hash);   // con ?ajustar se abre el panel de ajuste de fotos
+        var prefiereMenosMovimiento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
         /* Pantalla de carga: confeti al azar y salida cuando todo (fotos incluidas) terminó de cargar */
         (function () {
             var pantalla = document.getElementById("pantalla-carga");
@@ -50,16 +907,19 @@
                 contenedorConfeti.appendChild(punto);
             }
 
-            var reducirMovimiento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-            var tiempoMinimoMs = reducirMovimiento ? 1200 : 2800;   // para que se llegue a ver completa
+            // Tiempo mínimo en pantalla, para que se llegue a ver completa (con ?ajustar no hace falta esperar)
+            var tiempoMinimoMs = modoAjuste ? 300 : (prefiereMenosMovimiento ? 2000 : 5000);
             var horaDeInicio = Date.now();
             var yaSeFue = false;
 
             function ocultarPantallaDeCarga() {
                 if (yaSeFue) return;
                 yaSeFue = true;
+                if (window.mostrarGaleria) window.mostrarGaleria();   // la galería entra mientras la pantalla se desvanece
                 pantalla.classList.add("se-va");
                 pantalla.setAttribute("aria-hidden", "true");
+                // la barra del celular pasa del amarillo de la carga al oscuro de la galería
+                document.querySelector('meta[name="theme-color"]').setAttribute("content", "#080604");
                 setTimeout(function () {
                     if (pantalla.parentNode) pantalla.parentNode.removeChild(pantalla);
                 }, 1000);
@@ -79,19 +939,25 @@
         })();
     </script>
 
+    <div class="ambiente" id="ambiente" aria-hidden="true"></div>
+
     <div class="escenario-carrusel" id="escenario-carrusel">
-        <div class="titulo-fantasma" aria-hidden="true">PROMOCIÓN 2026</div>
-        <div class="anillo-carrusel" id="anillo-carrusel"></div>
-        <button class="boton-flecha" id="boton-anterior" aria-label="Carrera anterior">‹</button>
-        <button class="boton-flecha" id="boton-siguiente" aria-label="Carrera siguiente">›</button>
+        <div class="anillo-carrusel plegado" id="anillo-carrusel"></div>
     </div>
+
+    <!-- Puntitos: entre la foto y la floritura -->
+    <div class="puntos" id="puntos" role="group" aria-label="Elegir carrera"></div>
 
     <div class="info-carrera" aria-live="polite">
-        <h1 id="titulo-carrera"></h1>
-        <p id="contador-carrera"></p>
+        <h1 class="titulo-promocion">PROMOCIÓN 2026</h1>
+        <div class="fila-floritura">
+            <button class="boton-flecha" id="boton-anterior" aria-label="Carrera anterior">‹</button>
+            <img class="floritura-info" src="img/floritura.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+            <button class="boton-flecha" id="boton-siguiente" aria-label="Carrera siguiente">›</button>
+        </div>
+        <h2 class="nombre-carrera" id="titulo-carrera"></h2>
     </div>
 
-    <div class="puntos" id="puntos"></div>
 
     <script>
         /* ============================================================
@@ -100,11 +966,13 @@
              nombreCompleto -> se muestra debajo del carrusel
              nombreCorto    -> se muestra si falta la foto
              rutaFoto       -> ruta de la foto grupal ("" si todavía no está)
-             ajuste         -> (opcional) "completa" = la foto se ve entera, sin recortar
-             zoom           -> (opcional) zoom de esa foto, ej. 1.3 (si no, se usa zoomGeneral)
-             enfoqueX       -> (opcional) 0 a 100: si el grupo se ve corrido a la derecha, bajá el número
-                               (ej. 35); si se ve corrido a la izquierda, subilo (ej. 65). Por defecto 50
-             enfoqueY       -> (opcional) 0 a 100: 0 = se ve la parte de arriba de la foto (por defecto)
+             ajuste         -> (opcional) "completa" = la foto se ve entera, sin recortar (para fotos horizontales)
+             enfoqueX       -> (opcional) 0 a 100: izquierda ↔ derecha. Si el grupo se ve corrido a la derecha,
+                               bajá el número (ej. 35); si se ve corrido a la izquierda, subilo. 50 = centro (por defecto)
+             enfoqueY       -> (opcional) 0 a 100: arriba ↔ abajo. 0 = se ve la parte de arriba de la foto (por defecto)
+             zoom           -> (opcional) 1 = sin zoom; más alto = más cerca. Si no está, se usa zoomGeneral
+           Para ajustar las fotos mirándolas, abrí la página con  index.html?ajustar  (aparece un panel con
+           controles para cada carrera y te da los valores para pegar acá).
            El orden de esta lista es el orden en que aparecen en el carrusel.
            ============================================================ */
         var carreras = [
@@ -112,48 +980,74 @@
                 nombreCompleto: "Técnicos en Informática Profesional y Personal",
                 nombreCorto: "Informática",
                 rutaFoto: "img/Tecnicatura en Informatica Profesional y Personal.jpeg",
-                ajuste: "completa",  // foto horizontal: se muestra entera, sin recortar los costados
-                zoom: 1.12           // un poquito de zoom (1 = foto entera; más alto = más cerca, recorta los costados)
+                ajuste: "completa",   // foto horizontal: se muestra entera, sin recortar los costados
+                enfoqueX: 50,
+                enfoqueY: 50,
+                zoom: 1.25
             },
             {
                 nombreCompleto: "Técnicos en Electrónica",
                 nombreCorto: "Electrónica",
-                rutaFoto: "img/Tecnicatura en Electronica.jpeg"
+                rutaFoto: "img/Tecnicatura en Electronica.jpeg",
+                enfoqueX: 55,
+                enfoqueY: 0,
+                zoom: 1.30
             },
             {
                 nombreCompleto: "Técnicos en Equipos e Instalaciones Electromecánicas",
                 nombreCorto: "Electromecánica",
-                rutaFoto: "img/Tecnicatura en Equipos e Instalaciones Electromecanicas.jpeg"
+                rutaFoto: "img/Tecnicatura en Equipos e Instalaciones Electromecanicas.jpeg",
+                enfoqueX: 65,
+                enfoqueY: 0,
+                zoom: 1.25
             },
             {
                 nombreCompleto: "Maestros Mayores de Obra",
                 nombreCorto: "Maestros de Obra",
-                rutaFoto: "img/Maestro Mayor de Obras.jpeg"
+                rutaFoto: "img/Maestro Mayor de Obras.jpeg",
+                enfoqueX: 50,
+                enfoqueY: 20,
+                zoom: 1.15
             },
             {
                 nombreCompleto: "Técnicos en Mecánica",
                 nombreCorto: "Mecánica",
-                rutaFoto: "img/Tecnicatura en Mecanica.jpeg"
+                rutaFoto: "img/Tecnicatura en Mecanica.jpeg",
+                enfoqueX: 50,
+                enfoqueY: 0,
+                zoom: 1.15
             },
             {
-                nombreCompleto: "FP: Confección de Indumentaria",
+                nombreCompleto: "Formación Profesional: Confección de Indumentaria",
                 nombreCorto: "Confección",
-                rutaFoto: "img/Formacion Profesional Confeccionista a Medida - Modista.jpeg"
+                rutaFoto: "img/Formacion Profesional Confeccionista a Medida - Modista.jpeg",
+                enfoqueX: 50,
+                enfoqueY: 0,
+                zoom: 1.25
             },
             {
-                nombreCompleto: "FP: Electricista Domiciliario",
+                nombreCompleto: "Formación Profesional: Electricista Domiciliario",
                 nombreCorto: "Electricidad",
-                rutaFoto: "img/Formacion Profesional Auxiliar en Instalaciones Electricas Domiciliarias.jpeg"
+                rutaFoto: "img/Formacion Profesional Auxiliar en Instalaciones Electricas Domiciliarias.jpeg",
+                enfoqueX: 50,
+                enfoqueY: 0,
+                zoom: 1.15
             },
             {
-                nombreCompleto: "FP: Soldador Profesional",
+                nombreCompleto: "Formación Profesional: Soldador Profesional",
                 nombreCorto: "Soldadura",
-                rutaFoto: "img/Formacion Profesional Soldador Basico.jpeg"
+                rutaFoto: "img/Formacion Profesional Soldador Basico.jpeg",
+                enfoqueX: 45,
+                enfoqueY: 0,
+                zoom: 1.40
             },
             {
-                nombreCompleto: "FP: Carpintero de Banco",
+                nombreCompleto: "Formación Profesional: Carpintero de Banco",
                 nombreCorto: "Carpintería",
-                rutaFoto: "img/Formación Profesional Carpintero de Banco.jpeg"
+                rutaFoto: "img/Formación Profesional Carpintero de Banco.jpeg",
+                enfoqueX: 55,
+                enfoqueY: 10,
+                zoom: 1.40
             }
         ];
 
@@ -167,7 +1061,6 @@
         var anillo = document.getElementById("anillo-carrusel");
         var contenedorPuntos = document.getElementById("puntos");
         var tituloCarrera = document.getElementById("titulo-carrera");
-        var contadorCarrera = document.getElementById("contador-carrera");
 
         var elementosTarjeta = [];
         var elementosPunto = [];
@@ -187,11 +1080,10 @@
                 '<div><span>' + carreras[indiceCarrera].nombreCorto + '</span><i>Foto próximamente</i></div></div>';
         }
 
-        // Zoom que se aplica a las fotos de las tarjetas (1 = sin zoom, 1.3 = bastante).
-        // Una carrera puede tener su propio valor agregando  zoom: 1.25  en la lista de arriba.
+        // Zoom de las fotos que no tienen su propio  zoom  en la lista de arriba (1 = sin zoom, 1.3 = bastante)
         var zoomGeneral = 1.15;
 
-        // Foto para las tarjetas del carrusel
+        // Foto para las tarjetas del carrusel (el encuadre de cada una se aplica después, con aplicarEncuadre)
         function crearHtmlFotoTarjeta(indiceCarrera) {
             var carrera = carreras[indiceCarrera];
             if (!carrera.rutaFoto) {
@@ -202,21 +1094,38 @@
 
             // ajuste: "completa" -> la foto se ve entera, con fondo desenfocado arriba y abajo
             if (carrera.ajuste === "completa") {
-                var estiloZoom = carrera.zoom ? ' style="transform:scale(' + carrera.zoom + ')"' : '';
                 return '<div class="foto-completa" style="--foto:url(\'' + ruta + '\')">' +
-                    '<img src="' + ruta + '" alt="' + textoAlternativo + '"' + estiloZoom + ' ' +
+                    '<img src="' + ruta + '" alt="' + textoAlternativo + '" decoding="async" ' +
                     'onerror="this.parentNode.outerHTML = crearHtmlPanelColor(' + indiceCarrera + ')"></div>';
             }
 
-            // Punto de la foto que se mantiene centrado en la tarjeta (en %). 50 = centro.
-            // enfoqueX: 0 = borde izquierdo, 100 = borde derecho. enfoqueY: 0 = arriba, 100 = abajo.
-            var zoom = carrera.zoom || zoomGeneral;
-            var enfoqueX = (carrera.enfoqueX !== undefined) ? carrera.enfoqueX : 50;
-            var enfoqueY = (carrera.enfoqueY !== undefined) ? carrera.enfoqueY : 0;
-            var posicion = enfoqueX + '% ' + enfoqueY + '%';
-            return '<img src="' + ruta + '" alt="' + textoAlternativo + '" ' +
-                'style="object-position:' + posicion + ';transform-origin:' + posicion + ';transform:scale(' + zoom + ')" ' +
+            return '<img src="' + ruta + '" alt="' + textoAlternativo + '" decoding="async" ' +
                 'onerror="this.outerHTML = crearHtmlPanelColor(' + indiceCarrera + ')">';
+        }
+
+        // Encuadre de la foto de una carrera, con sus valores por defecto:
+        //   x, y -> qué parte de la foto queda en el centro de la tarjeta (0 a 100; 50 = centro)
+        //   zoom -> 1 = sin zoom
+        function obtenerEncuadre(indiceCarrera) {
+            var carrera = carreras[indiceCarrera];
+            var fotoEntera = carrera.ajuste === "completa";
+            return {
+                x: carrera.enfoqueX !== undefined ? carrera.enfoqueX : 50,
+                y: carrera.enfoqueY !== undefined ? carrera.enfoqueY : (fotoEntera ? 50 : 0),
+                zoom: carrera.zoom || (fotoEntera ? 1 : zoomGeneral)
+            };
+        }
+
+        // Aplica el encuadre de una carrera a la foto de su tarjeta
+        function aplicarEncuadre(indiceCarrera) {
+            var tarjeta = elementosTarjeta[indiceCarrera];
+            var foto = tarjeta && tarjeta.querySelector("img");
+            if (!foto) return;
+            var encuadre = obtenerEncuadre(indiceCarrera);
+            var posicion = encuadre.x + "% " + encuadre.y + "%";
+            foto.style.objectPosition = posicion;
+            foto.style.transformOrigin = posicion;
+            foto.style.transform = "scale(" + encuadre.zoom + ")";
         }
 
         /* ============================================================
@@ -226,6 +1135,7 @@
             var tarjeta = document.createElement("button");
             tarjeta.className = "tarjeta";
             tarjeta.setAttribute("aria-label", carrera.nombreCompleto);
+            tarjeta.setAttribute("tabindex", "-1");   // con el teclado se navega con las flechas y los puntos, no tarjeta por tarjeta
             tarjeta.innerHTML = crearHtmlFotoTarjeta(indiceCarrera);
             // Con teclado (Enter) no hay arrastre: se resuelve acá
             tarjeta.addEventListener("click", function (evento) {
@@ -233,6 +1143,7 @@
             });
             anillo.appendChild(tarjeta);
             elementosTarjeta.push(tarjeta);
+            aplicarEncuadre(indiceCarrera);
 
             var punto = document.createElement("button");
             punto.setAttribute("aria-label", "Ir a " + carrera.nombreCompleto);
@@ -267,6 +1178,7 @@
         // Dibuja el carrusel según la posición actual
         function dibujarCarrusel() {
             var anchoTarjeta = anillo.offsetWidth;
+            var indiceFrontal = obtenerIndiceCarreraFrontal();
 
             elementosTarjeta.forEach(function (tarjeta, indiceCarrera) {
                 var distancia = distanciaDesdeElFrente(indiceCarrera);
@@ -285,11 +1197,11 @@
                 tarjeta.style.filter = "grayscale(" + grado.toFixed(2) + ") brightness(" + (1 - .45 * grado).toFixed(2) + ")";
 
                 tarjeta.classList.toggle("oculta", distanciaAbsoluta > 2.6);
+                tarjeta.classList.toggle("es-frontal", indiceCarrera === indiceFrontal);
             });
 
-            var indiceFrontal = obtenerIndiceCarreraFrontal();
             tituloCarrera.textContent = carreras[indiceFrontal].nombreCompleto;
-            contadorCarrera.textContent = (indiceFrontal + 1) + " de " + totalCarreras + " · deslizá para ver más";
+            actualizarPanelAjuste();
             elementosPunto.forEach(function (punto, indiceCarrera) {
                 punto.setAttribute("aria-current", indiceCarrera === indiceFrontal);
             });
@@ -327,14 +1239,8 @@
             }
         }
 
-        document.getElementById("boton-anterior").onclick = function (evento) {
-            evento.stopPropagation();
-            girarPasos(-1);
-        };
-        document.getElementById("boton-siguiente").onclick = function (evento) {
-            evento.stopPropagation();
-            girarPasos(1);
-        };
+        document.getElementById("boton-anterior").onclick = function () { girarPasos(-1); };
+        document.getElementById("boton-siguiente").onclick = function () { girarPasos(1); };
 
         /* ============================================================
            ARRASTRE CON DEDO O MOUSE
@@ -345,7 +1251,6 @@
         var tarjetaPresionada = null;
 
         escenario.addEventListener("pointerdown", function (evento) {
-            if (evento.target.closest(".boton-flecha")) return;
             inicioArrastreX = evento.clientX;
             posicionAlIniciarArrastre = posicionActual;
             maxDistanciaArrastrada = 0;
@@ -395,6 +1300,8 @@
            TECLADO: flechas para girar
            ============================================================ */
         document.addEventListener("keydown", function (evento) {
+            var destino = evento.target && evento.target.tagName;
+            if (destino === "INPUT" || destino === "TEXTAREA") return;   // las flechas mueven el control del panel, no el carrusel
             if (evento.key === "ArrowLeft") {
                 girarPasos(-1);
             } else if (evento.key === "ArrowRight") {
@@ -402,11 +1309,183 @@
             }
         });
 
+        /* ============================================================
+           FONDO DE LUCES: hilos dorados que cuelgan con un destello en la punta, y bokeh arriba
+           ============================================================ */
+        var contenedorAmbiente = document.getElementById("ambiente");
+        var esCelular = window.innerWidth < 600;
+
+        // [posición horizontal en %, largo en % del alto de la pantalla, tamaño del destello en px]
+        var hilosDeLuz = [
+            [3, 74, 78], [8, 44, 56], [13, 16, 44], [20, 9, 38], [27, 26, 48], [36, 12, 34],
+            [45, 7, 30], [56, 11, 30], [63, 30, 46], [70, 10, 38], [77, 38, 48], [84, 20, 42],
+            [90, 66, 100], [96, 22, 52]
+        ];
+        hilosDeLuz.forEach(function (hilo, indiceHilo) {
+            if (esCelular && indiceHilo % 2 === 1) return;   // en celular, la mitad para que no se amontone
+            var colgante = document.createElement("div");
+            colgante.className = "colgante";
+            colgante.style.left = hilo[0] + "%";
+            colgante.style.height = hilo[1] + "%";
+            var duracionBrillo = (2.6 + Math.random() * 2.6).toFixed(1);
+            var demoraBrillo = (-Math.random() * 4).toFixed(1);
+            colgante.innerHTML = '<i class="hilo"></i>' +
+                '<i class="estrella" style="--t:' + hilo[2] + 'px;animation-duration:' + duracionBrillo + 's;animation-delay:' + demoraBrillo + 's"></i>';
+            contenedorAmbiente.appendChild(colgante);
+        });
+
+        // Bokeh: puntos de luz (algunos plateados) amontonados en las dos esquinas de arriba y un poco en el centro
+        var coloresBokeh = ["243,201,105", "217,149,58", "184,101,27", "232,180,90", "255,226,160", "160,160,160"];
+        var cantidadBokeh = esCelular ? 45 : 85;
+        for (var k = 0; k < cantidadBokeh; k++) {
+            var sorteo = Math.random();
+            var centroX = sorteo < .42 ? 10 : (sorteo < .84 ? 90 : 50);
+            var dispersion = centroX === 50 ? 24 : 16;
+            var posX = Math.min(99, Math.max(1, centroX + (Math.random() + Math.random() - 1) * dispersion));
+            var posY = Math.pow(Math.random(), 1.8) * 36;
+            var diametro = 3 + Math.pow(Math.random(), 2.2) * 24;
+            var rgb = coloresBokeh[Math.floor(Math.random() * coloresBokeh.length)];
+            var luz = document.createElement("span");
+            luz.className = "bokeh";
+            luz.style.left = posX.toFixed(1) + "%";
+            luz.style.top = posY.toFixed(1) + "%";
+            luz.style.width = luz.style.height = diametro.toFixed(1) + "px";
+            luz.style.background = "rgba(" + rgb + ",.9)";
+            luz.style.boxShadow = "0 0 " + (diametro * .6).toFixed(0) + "px rgba(" + rgb + ",.6)";
+            luz.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+            if (diametro > 14) luz.style.filter = "blur(1px)";
+            contenedorAmbiente.appendChild(luz);
+        }
+
+        /* ============================================================
+           PANEL DE AJUSTE (solo con index.html?ajustar)
+           Permite mover y hacer zoom a la foto de cada carrera mirándola en su tarjeta,
+           y da las líneas para pegar en la lista "carreras".
+           ============================================================ */
+        var panelAjuste = null;
+
+        function textoDeAjustes() {
+            var lineas = [];
+            carreras.forEach(function (carrera, indiceCarrera) {
+                if (carrera.enfoqueX === undefined && carrera.enfoqueY === undefined && carrera.zoom === undefined) return;
+                var e = obtenerEncuadre(indiceCarrera);
+                lineas.push(carrera.nombreCorto + ":  enfoqueX: " + e.x + ", enfoqueY: " + e.y + ", zoom: " + Number(e.zoom.toFixed(2)));
+            });
+            return lineas.length ? lineas.join("\n") : "(todavía no cambiaste nada)";
+        }
+
+        // Pone en el panel los valores de la carrera que está al frente
+        function actualizarPanelAjuste() {
+            if (!panelAjuste) return;
+            var indice = obtenerIndiceCarreraFrontal();
+            var e = obtenerEncuadre(indice);
+            panelAjuste.querySelector("h2").textContent = carreras[indice].nombreCorto;
+            panelAjuste.querySelector("#ajuste-x").value = e.x;
+            panelAjuste.querySelector("#ajuste-y").value = e.y;
+            panelAjuste.querySelector("#ajuste-zoom").value = e.zoom;
+            panelAjuste.querySelector("#ajuste-x-valor").textContent = e.x;
+            panelAjuste.querySelector("#ajuste-y-valor").textContent = e.y;
+            panelAjuste.querySelector("#ajuste-zoom-valor").textContent = Number(e.zoom).toFixed(2);
+            panelAjuste.querySelector("textarea").value = textoDeAjustes();
+        }
+
+        function construirPanelAjuste() {
+            panelAjuste = document.createElement("div");
+            panelAjuste.className = "panel-ajuste";
+            panelAjuste.id = "panel-ajuste";
+            panelAjuste.innerHTML =
+                '<h2></h2>' +
+                '<label>Izq. ↔ Der.<input type="range" id="ajuste-x" min="0" max="100" step="1"><output id="ajuste-x-valor"></output></label>' +
+                '<label>Arriba ↔ Abajo<input type="range" id="ajuste-y" min="0" max="100" step="1"><output id="ajuste-y-valor"></output></label>' +
+                '<label>Zoom<input type="range" id="ajuste-zoom" min="1" max="2" step="0.01"><output id="ajuste-zoom-valor"></output></label>' +
+                '<div class="botones"><button type="button" id="ajuste-reiniciar">Reiniciar esta foto</button>' +
+                '<button type="button" id="ajuste-copiar">Copiar todo</button></div>' +
+                '<textarea readonly></textarea>' +
+                '<p>Cambiá de carrera con las flechas ‹ › de la página (o con ← → del teclado, después de hacer clic fuera del panel). Pegá las líneas de arriba dentro de cada carrera de la lista <b>carreras</b> (o pasámelas y las cargo yo).</p>';
+            document.body.appendChild(panelAjuste);
+
+            function alMoverControl() {
+                var indice = obtenerIndiceCarreraFrontal();
+                carreras[indice].enfoqueX = Number(panelAjuste.querySelector("#ajuste-x").value);
+                carreras[indice].enfoqueY = Number(panelAjuste.querySelector("#ajuste-y").value);
+                carreras[indice].zoom = Number(panelAjuste.querySelector("#ajuste-zoom").value);
+                aplicarEncuadre(indice);
+                actualizarPanelAjuste();
+            }
+            ["#ajuste-x", "#ajuste-y", "#ajuste-zoom"].forEach(function (selector) {
+                panelAjuste.querySelector(selector).addEventListener("input", alMoverControl);
+            });
+
+            panelAjuste.querySelector("#ajuste-reiniciar").onclick = function () {
+                var indice = obtenerIndiceCarreraFrontal();
+                delete carreras[indice].enfoqueX;
+                delete carreras[indice].enfoqueY;
+                delete carreras[indice].zoom;
+                aplicarEncuadre(indice);
+                actualizarPanelAjuste();
+            };
+
+            var botonCopiar = panelAjuste.querySelector("#ajuste-copiar");
+            botonCopiar.onclick = function () {
+                var cuadroTexto = panelAjuste.querySelector("textarea");
+                cuadroTexto.select();
+                var seCopio = false;
+                try { seCopio = document.execCommand("copy"); } catch (error) { }
+                if (!seCopio && navigator.clipboard) navigator.clipboard.writeText(cuadroTexto.value);
+                botonCopiar.textContent = "¡Copiado!";
+                setTimeout(function () { botonCopiar.textContent = "Copiar todo"; }, 1500);
+            };
+            actualizarPanelAjuste();
+        }
+        if (modoAjuste) construirPanelAjuste();
+
+        /* ============================================================
+           ENTRADA DE LA GALERÍA Y GIRO AUTOMÁTICO
+           ============================================================ */
+        var galeriaMostrada = false;   // pasa a true cuando se va la pantalla de carga
+        var galeriaVisible = false;    // pasa a true cuando las tarjetas terminaron de abrirse
+
+        // Lo llama la pantalla de carga al irse: las tarjetas se abren en abanico y aparecen los textos
+        function mostrarGaleria() {
+            if (galeriaMostrada) return;
+            galeriaMostrada = true;
+            document.body.classList.add("listo");
+            anillo.classList.add("abriendo");
+            anillo.classList.remove("plegado");
+            setTimeout(function () {
+                anillo.classList.remove("abriendo");
+                galeriaVisible = true;
+            }, 1500);
+        }
+        // Por si la pantalla de carga no está (o algo falla), la galería nunca queda escondida
+        if (!document.getElementById("pantalla-carga")) mostrarGaleria();
+        setTimeout(mostrarGaleria, 10000);
+
+        // Giro automático: cada tanto pasa a la siguiente carrera. Se frena si la persona toca algo
+        // y retoma a los 9 segundos sin actividad. No gira con la pestaña en segundo plano.
+        var segundosEntreGiros = 4.5;
+        var segundosSinTocarParaRetomar = 9;
+        var ultimaInteraccion = 0;
+        ["pointerdown", "pointermove", "keydown", "wheel"].forEach(function (tipoEvento) {
+            addEventListener(tipoEvento, function () { ultimaInteraccion = Date.now(); }, { passive: true });
+        });
+        setInterval(function () {
+            if (!galeriaVisible || document.hidden || prefiereMenosMovimiento || modoAjuste) return;
+            if (inicioArrastreX !== null) return;
+            if (Date.now() - ultimaInteraccion < segundosSinTocarParaRetomar * 1000) return;
+            girarPasos(1);
+        }, segundosEntreGiros * 1000);
+
         // Si cambia el tamaño de la ventana, se vuelve a dibujar
         addEventListener("resize", dibujarCarrusel);
 
         // Primer dibujo al cargar la página
         dibujarCarrusel();
+
+        console.log(
+            "%cGalería Promoción 2026%c\nDesarrollado por Lic. Galvez Camila · Departamento de Informática\nEscuela Técnica Dr. Juan R. Vidal · Esquina, Corrientes",
+            "font-size:16px;font-weight:bold;color:#d4af37;", "color:#b3a07c;"
+        );
     </script>
 </body>
 
